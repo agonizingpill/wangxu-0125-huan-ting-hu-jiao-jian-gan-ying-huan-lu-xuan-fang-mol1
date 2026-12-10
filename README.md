@@ -11,6 +11,7 @@
 | 测量样本 | `sample` | loop_key, unit, value | rank, score |
 | 特征契约 | `contract` | version, unit, sample_key | rank, score |
 | 无障碍选房 | `recommendation` | contract_key, room_key, fallback | rank, score |
+| 生效份数 | `count-contract` | samples（可选） | live |
 
 首次启动需要 Python 3.11.2，无需安装依赖。数据库默认写到 `data/service.sqlite3`。
 

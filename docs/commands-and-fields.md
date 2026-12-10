@@ -5,3 +5,4 @@
 - `sample` 读取 loop_key, unit, value，关联 loops。示例请求 `{"ref": "sample-4", "loop_key": "loop-4", "unit": "dB", "value": 82, "loops": "loop-4"}`。
 - `contract` 读取 version, unit, sample_key，关联 samples。示例请求 `{"ref": "contract-v2", "version": 2, "unit": "dB", "sample_key": "sample-4", "samples": "sample-4"}`。
 - `recommendation` 读取 contract_key, room_key, fallback，关联 contracts, rooms。示例请求 `{"ref": "rec-4", "contract_key": "contract-v2", "room_key": "room-4", "fallback": false, "contracts": "contract-v2", "rooms": "room-4"}`。
+- `count-contract` 读取可选的 samples，统计生效契约份数。示例请求 `{"samples": "sample-4"}`，结果 `{"live": 1, "samples": "sample-4"}`。

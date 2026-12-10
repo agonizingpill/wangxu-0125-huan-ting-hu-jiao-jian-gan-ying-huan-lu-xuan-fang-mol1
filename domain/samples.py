@@ -6,17 +6,29 @@ from domain import loops as loops_module
 from runtime.errors import BusinessError
 
 
+def normalized_level(unit, value):
+    normalized = unit.casefold()
+    if normalized == "db" and 40 <= value <= 120:
+        return float(value)
+    if normalized == "mv" and 1 <= value <= 200:
+        return 20.0 * log10(value) + 40.0
+    raise BusinessError("Measurement unit or range is incompatible", code="domain_rejection")
+
+
 def derive(conn, loop_key, unit, value, loops):
     if loop_key != loops["ref"]:
         raise BusinessError("Measurement names a different loop", code="domain_rejection")
-    normalized = unit.casefold()
-    if normalized == "db" and 40 <= value <= 120:
-        level = float(value)
-    elif normalized == "mv" and 1 <= value <= 200:
-        level = 20.0 * log10(value) + 40.0
-    else:
-        raise BusinessError("Measurement unit or range is incompatible", code="domain_rejection")
+    level = normalized_level(unit, value)
     return {"rank": 1, "score": max(0, min(100, round(100 - abs(level - 80))))}
+
+
+def readings_equivalent(pinned, live):
+    if pinned["loops_ref"] != live["loops_ref"]:
+        return False
+    return abs(
+        normalized_level(pinned["unit"], pinned["value"])
+        - normalized_level(live["unit"], live["value"])
+    ) <= 1e-9
 
 
 def current(conn, reference):
@@ -115,6 +127,13 @@ def withdraw(conn, body, role):
         raise BusinessError("Revision changed since last inspection", code="stale_revision")
     if old["withdrawn"]:
         return {"ref": reference, "revision": expect, "status": "withdrawn"}
+    if expect > 1:
+        # Retracting a later copy restores the registration it replaced.
+        conn.execute(
+            "DELETE FROM samples_revisions WHERE ref=? AND revision=?",
+            (reference, expect),
+        )
+        return {"ref": reference, "revision": expect - 1, "status": "restored"}
     save(conn, reference, expect + 1, 1, reason, expect, old)
     return {"ref": reference, "revision": expect + 1, "status": "withdrawn"}
 

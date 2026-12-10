@@ -26,6 +26,7 @@ OPERATIONS = {
     'history-contract': (contracts.history, TEAM),
     'withdraw-contract': (contracts.withdraw, ADMIN),
     'list-contract': (contracts.available, ALL),
+    'count-contract': (contracts.count, ALL),
     'recommendation': (recommendations.apply, TEAM),
     'inspect-recommendation': (recommendations.inspect, ALL),
     'history-recommendation': (recommendations.history, TEAM),
@@ -34,27 +35,26 @@ OPERATIONS = {
 }
 
 # Reads and policy-sensitive outcomes observe the newest upstream versions.
+# Mutations are replayable: a retry carrying the same idempotency key returns
+# the stored reply instead of signing or registering a duplicate record.
 NO_REPLAY = frozenset({
     'inspect-room',
     'history-room',
     'withdraw-room',
     'list-room',
-    'loop',
     'inspect-loop',
     'history-loop',
     'withdraw-loop',
     'list-loop',
-    'sample',
     'inspect-sample',
     'history-sample',
     'withdraw-sample',
     'list-sample',
-    'contract',
     'inspect-contract',
     'history-contract',
     'withdraw-contract',
     'list-contract',
-    'recommendation',
+    'count-contract',
     'inspect-recommendation',
     'history-recommendation',
     'withdraw-recommendation',
